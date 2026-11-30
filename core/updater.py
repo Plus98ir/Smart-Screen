@@ -63,6 +63,7 @@ CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 # (2080 / 12334), Clash (7890)
 LOCAL_PROXY_PORTS = (10808, 10809, 2080, 12334, 7890)
 _UNSET = object()
+OLD_DEFAULT_URLS = ("https://github.com/Plus98ir/Smart-Screen/releases/latest/download/version.json",)
 
 # TEST HOOK ONLY (tools/test_updater.py): "host:port" entries listed here may use plain http and any host.
 # Not a config key on purpose - shipped code always requires https (+ github hosts for the setup).
@@ -225,7 +226,9 @@ class Updater:
 
     def url(self):
         u = self.cfg.get("update", "url", default=DEFAULT_UPDATE_URL)
-        return u.strip() if isinstance(u, str) and u.strip() else DEFAULT_UPDATE_URL
+        u = u.strip() if isinstance(u, str) else ""
+        # builds 3-5 saved the /releases/latest/download/ link (its redirect is cached for minutes)
+        return DEFAULT_UPDATE_URL if not u or u in OLD_DEFAULT_URLS else u
 
     # ------------------------------------------------------------ internals
     def _set(self, state):

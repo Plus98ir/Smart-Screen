@@ -11,7 +11,7 @@ PAGES = ["overview", "network", "storage", "clock"]
 ORIENTATIONS = ["landscape", "portrait"]
 MIRRORS = ["none", "horizontal", "vertical"]
 UPDATE_MODES = ["auto", "ask", "off"]
-DEFAULT_UPDATE_URL = "https://github.com/Plus98ir/Smart-Screen/releases/latest/download/version.json"
+DEFAULT_UPDATE_URL = "https://github.com/Plus98ir/Smart-Screen/releases/download/latest/version.json"
 
 DEFAULTS = {
     "display": {
