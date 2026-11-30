@@ -5,3 +5,8 @@ config.yaml
 smartscreen.log*
 previews/
 old-autostart-backup.txt
+
+# build output
+dist/
+build/
+*.pyz

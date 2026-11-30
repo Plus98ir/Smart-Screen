@@ -26,7 +26,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);lin
 a{color:var(--accent2);text-decoration:none}
 a:hover{text-decoration:underline}
 code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:#1d222b;border:1px solid var(--line);padding:.1em .4em;border-radius:6px;direction:ltr;unicode-bidi:embed}
-.wrap{width:100%;margin:0 auto;padding:0 var(--gutter)}
+.wrap{width:100%;padding:0 var(--gutter)}
 img{max-width:100%;display:block}
 
 .fx-title{margin:40px 0 10px;font-size:1.25rem}
@@ -53,6 +53,9 @@ nav.links a:hover{color:var(--text);text-decoration:none}
 .hero p.lead{color:var(--muted);font-size:clamp(1.02rem,1.3vw,1.2rem);margin:0 0 28px;max-width:720px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:700;border:1px solid var(--line);color:var(--text);background:var(--card)}
+.btn small{font-weight:500;opacity:.8;font-size:.8rem}
+.dl{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;background:var(--card);border:1px solid var(--accent);border-radius:var(--radius);padding:22px;margin:0 0 36px}
+.dl p{margin:0;color:var(--muted);flex:1 1 320px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#111}
 .btn:hover{text-decoration:none;filter:brightness(1.1)}
 .device{background:linear-gradient(145deg,#2a2f38,#0f1216);padding:14px;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px #2c323c inset}
@@ -160,9 +163,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
       <p class="lead" lang="en">Smart-Screen replaces the vendor <b>UsbMonitor</b> app of 3.5" USB system-monitor screens (Turing Smart Screen rev A and its clones). CPU, GPU, RAM, temperatures, network, VPN, drives, clock with Jalali date and weather, in 8 themes with 13 page effects, landscape or portrait.</p>
       <p class="lead" lang="fa">Smart-Screen جایگزین برنامهٔ <b>UsbMonitor</b> سازندهٔ نمایشگرهای ۳٫۵ اینچی USB مانیتورینگ سیستم است (Turing Smart Screen نسخهٔ rev A و مشابه‌ها). CPU، کارت گرافیک، رم، دما، شبکه، VPN، درایوها، ساعت با تاریخ شمسی و آب‌وهوا؛ در ۸ تم با ۱۳ افکت عوض شدن صفحه، افقی یا عمودی.</p>
       <div class="btns">
-        <a class="btn primary" href="https://github.com/Plus98ir/Smart-Screen/archive/refs/heads/main.zip">
+        <a class="btn primary" href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
-          <span lang="en">Download ZIP</span><span lang="fa">دانلود ZIP</span>
+          <span lang="en">Download for Windows <small>v1.0 build 1</small></span><span lang="fa">دانلود برای ویندوز <small>v1.0 build 1</small></span>
         </a>
         <a class="btn" href="https://github.com/Plus98ir/Smart-Screen">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg>
@@ -221,7 +224,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
     </div>
     <div class="req">
       <div><b lang="en">Computer</b><b lang="fa">کامپیوتر</b><span lang="en">Windows 10 / 11, 64-bit</span><span lang="fa">ویندوز ۱۰ یا ۱۱، ۶۴ بیتی</span></div>
-      <div><b>Python</b><span lang="en">3.10+ (installed by the installer if missing)</span><span lang="fa">3.10 به بالا (اگر نباشد نصب‌کننده نصبش می‌کند)</span></div>
+      <div><b>Python</b><span lang="en">Not needed with the installer (3.10+ only for the source install)</span><span lang="fa">با نصب‌کننده لازم نیست (3.10 به بالا فقط برای نصب از سورس)</span></div>
       <div><b lang="en">One app at a time</b><b lang="fa">فقط یک برنامه</b><span lang="en">Close UsbMonitor.exe; the COM port is exclusive</span><span lang="fa">UsbMonitor.exe را ببندید؛ پورت COM فقط دست یک برنامه است</span></div>
       <div><b lang="en">Not sure which one you have?</b><b lang="fa">مطمئن نیستید مدل شما کدام است؟</b><span lang="en">If it came with UsbMonitor.exe and is 3.5", it is supported</span><span lang="fa">اگر ۳٫۵ اینچ است و با UsbMonitor.exe آمده، پشتیبانی می‌شود</span></div>
     </div>
@@ -310,22 +313,35 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
   <section id="install">
     <h2 lang="en">Install</h2>
     <h2 lang="fa">نصب</h2>
-    <p class="sub" lang="en">About two minutes. The installer can be run again at any time to update.</p>
-    <p class="sub" lang="fa">حدود دو دقیقه. نصب‌کننده را هر وقت خواستید برای به‌روزرسانی دوباره اجرا کنید.</p>
+    <p class="sub" lang="en">About one minute, no Python needed. To update, run the newer setup over the old one.</p>
+    <p class="sub" lang="fa">حدود یک دقیقه، بدون نیاز به پایتون. برای به‌روزرسانی، نصب‌کنندهٔ جدیدتر را روی قبلی اجرا کنید.</p>
+
+    <div class="dl">
+      <a class="btn primary" href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+        <span lang="en">Download Smart-Screen <small>v1.0 build 1 · installer, 30 MB</small></span><span lang="fa">دانلود Smart-Screen <small>v1.0 build 1 · نصب‌کننده، ۳۰ مگابایت</small></span>
+      </a>
+      <p lang="en">Windows 10 / 11, 64-bit. Not code-signed yet, so Windows SmartScreen may warn: click <b>More info → Run anyway</b>.</p>
+      <p lang="fa">ویندوز ۱۰ / ۱۱، ۶۴ بیتی. فعلاً امضای دیجیتال ندارد، پس ممکن است SmartScreen ویندوز هشدار بدهد: روی <b>More info ← Run anyway</b> بزنید.</p>
+    </div>
+
     <div class="steps">
-      <div class="step"><h3 lang="en">Download</h3><h3 lang="fa">دانلود</h3>
-        <p lang="en"><a href="https://github.com/Plus98ir/Smart-Screen/archive/refs/heads/main.zip">Download the ZIP</a> and extract it to a permanent folder, e.g. <code>Documents\Smart-Screen</code>.</p>
-        <p lang="fa"><a href="https://github.com/Plus98ir/Smart-Screen/archive/refs/heads/main.zip">فایل ZIP را دانلود</a> و در یک پوشهٔ دائمی باز کنید، مثلاً <code>Documents\Smart-Screen</code>.</p></div>
-      <div class="step"><h3 lang="en">Close the old app</h3><h3 lang="fa">بستن برنامهٔ قبلی</h3>
-        <p lang="en">Plug in the screen and close <b>UsbMonitor.exe</b>. The installer also offers to turn off its autostart.</p>
-        <p lang="fa">نمایشگر را وصل کنید و <b>UsbMonitor.exe</b> را ببندید. نصب‌کننده هم پیشنهاد می‌دهد اجرای خودکارش خاموش شود.</p></div>
-      <div class="step"><h3 lang="en">Run install.bat</h3><h3 lang="fa">اجرای install.bat</h3>
-        <p lang="en">Accept the admin prompt. It sets up Python + packages, the PawnIO temperature driver and a "Smart-Screen" autostart task.</p>
-        <p lang="fa">اجازهٔ ادمین بدهید. پایتون و پکیج‌ها، درایور دمای PawnIO و تسک اجرای خودکار «Smart-Screen» را آماده می‌کند.</p></div>
+      <div class="step"><h3 lang="en">Plug in the screen</h3><h3 lang="fa">وصل کردن نمایشگر</h3>
+        <p lang="en">Connect the screen. The setup closes <b>UsbMonitor.exe</b> and offers to turn off its autostart (both cannot use the screen at once).</p>
+        <p lang="fa">نمایشگر را وصل کنید. نصب‌کننده <b>UsbMonitor.exe</b> را می‌بندد و پیشنهاد می‌دهد اجرای خودکارش خاموش شود (هر دو با هم نمی‌توانند از نمایشگر استفاده کنند).</p></div>
+      <div class="step"><h3 lang="en">Run the setup</h3><h3 lang="fa">اجرای نصب‌کننده</h3>
+        <p lang="en">Run <code>Smart-Screen-Setup.exe</code> and accept the admin prompt. It installs to <code>Program Files\Smart-Screen</code> and adds the PawnIO temperature driver.</p>
+        <p lang="fa"><code>Smart-Screen-Setup.exe</code> را اجرا کنید و اجازهٔ ادمین بدهید. در <code>Program Files\Smart-Screen</code> نصب می‌شود و درایور دمای PawnIO را اضافه می‌کند.</p></div>
+      <div class="step"><h3 lang="en">Starts with Windows</h3><h3 lang="fa">اجرا همراه ویندوز</h3>
+        <p lang="en">An autostart task with admin rights (needed for CPU temperatures) runs it at sign-in, <b>without a UAC prompt</b>. Start menu: Smart-Screen, Smart-Screen Settings, Stop Smart-Screen.</p>
+        <p lang="fa">یک تسک اجرای خودکار با دسترسی ادمین (لازم برای دمای CPU) آن را هنگام ورود اجرا می‌کند، <b>بدون پنجرهٔ UAC</b>. منوی Start: Smart-Screen، Smart-Screen Settings، Stop Smart-Screen.</p></div>
       <div class="step"><h3 lang="en">Customise</h3><h3 lang="fa">شخصی‌سازی</h3>
         <p lang="en">Right-click the tray icon → <b>Settings…</b> for theme, orientation, pages, weather city and your own latency server.</p>
         <p lang="fa">روی آیکون کنار ساعت ویندوز راست‌کلیک ← <b>Settings…</b> برای تم، جهت، صفحه‌ها، شهر آب‌وهوا و سرور پینگ خودتان.</p></div>
     </div>
+
+    <p class="sub" style="margin-top:28px" lang="en">Settings and the log are kept in <code>%LOCALAPPDATA%\Smart-Screen</code> and survive updates. Uninstall from Windows <b>Settings → Apps → Installed apps → Smart-Screen</b>.</p>
+    <p class="sub" style="margin-top:28px" lang="fa">تنظیمات و گزارش در <code>%LOCALAPPDATA%\Smart-Screen</code> می‌مانند و با به‌روزرسانی از بین نمی‌روند. حذف: ویندوز <b>Settings ← Apps ← Installed apps ← Smart-Screen</b>.</p>
 
     <div class="two">
       <div class="settings">
@@ -334,28 +350,33 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
         <div class="shot-note" lang="fa">پنجرهٔ تنظیمات با پیش‌نمایش زنده.</div>
       </div>
       <div>
-        <table>
-          <thead><tr><th lang="en">File</th><th lang="fa">فایل</th><th lang="en">What it does</th><th lang="fa">کارش</th></tr></thead>
-          <tbody>
-            <tr><td><code>install.bat</code></td><td><span lang="en">Install or update (safe to run again)</span><span lang="fa">نصب یا به‌روزرسانی (اجرای دوباره مشکلی ندارد)</span></td></tr>
-            <tr><td><code>start.bat</code> / <code>stop.bat</code></td><td><span lang="en">Start / stop the background app</span><span lang="fa">اجرا / توقف برنامه در پس‌زمینه</span></td></tr>
-            <tr><td><code>run-console.bat</code></td><td><span lang="en">Run in a console to see errors</span><span lang="fa">اجرا در کنسول برای دیدن خطاها</span></td></tr>
-            <tr><td><code>uninstall.bat</code></td><td><span lang="en">Remove the autostart task (files stay)</span><span lang="fa">حذف تسک اجرای خودکار (فایل‌ها می‌مانند)</span></td></tr>
-            <tr><td><code>config.yaml</code></td><td><span lang="en">All settings; reloads by itself when changed</span><span lang="fa">همهٔ تنظیمات؛ با تغییر خودکار دوباره خوانده می‌شود</span></td></tr>
-          </tbody>
-        </table>
-        <h3 style="margin:28px 0 10px" lang="en">Troubleshooting</h3>
-        <h3 style="margin:28px 0 10px" lang="fa">رفع مشکل</h3>
+        <h3 style="margin:0 0 10px" lang="en">Troubleshooting</h3>
+        <h3 style="margin:0 0 10px" lang="fa">رفع مشکل</h3>
         <table>
           <tbody>
+            <tr><td><span lang="en">"Windows protected your PC"</span><span lang="fa">«Windows protected your PC»</span></td><td><span lang="en">The setup is not code-signed (yet). Click More info → Run anyway.</span><span lang="fa">نصب‌کننده (فعلاً) امضای دیجیتال ندارد. روی More info ← Run anyway بزنید.</span></td></tr>
             <tr><td><span lang="en">"Screen not found"</span><span lang="fa">«Screen not found»</span></td><td><span lang="en">Close UsbMonitor.exe, replug the cable, or pick the COM port in Settings.</span><span lang="fa">UsbMonitor.exe را ببندید، کابل را جدا و وصل کنید، یا پورت COM را در تنظیمات انتخاب کنید.</span></td></tr>
-            <tr><td><span lang="en">No CPU temperature</span><span lang="fa">دمای CPU خالی است</span></td><td><span lang="en">Start with start.bat (admin task) and run install.bat again for PawnIO.</span><span lang="fa">با start.bat اجرا کنید (تسک ادمین) و برای PawnIO دوباره install.bat را اجرا کنید.</span></td></tr>
+            <tr><td><span lang="en">No CPU temperature</span><span lang="fa">دمای CPU خالی است</span></td><td><span lang="en">Start it from the Start menu (Smart-Screen, which uses the admin task) and run the setup again with the PawnIO option ticked.</span><span lang="fa">از منوی Start گزینهٔ Smart-Screen را بزنید (از تسک ادمین استفاده می‌کند) و نصب‌کننده را دوباره با گزینهٔ PawnIO اجرا کنید.</span></td></tr>
+            <tr><td><span lang="en">Stop / restart</span><span lang="fa">توقف / اجرای دوباره</span></td><td><span lang="en">Start menu → Stop Smart-Screen, then Smart-Screen. Settings: Smart-Screen Settings.</span><span lang="fa">منوی Start ← Stop Smart-Screen و بعد Smart-Screen. تنظیمات: Smart-Screen Settings.</span></td></tr>
             <tr><td><span lang="en">Upside down</span><span lang="fa">تصویر وارونه است</span></td><td><span lang="en">Tray → Rotate / Flip → Flip 180°.</span><span lang="fa">منوی آیکون ← Rotate / Flip ← Flip 180°.</span></td></tr>
             <tr><td><span lang="en">Old image shows through</span><span lang="fa">تصویر قبلی کم‌رنگ دیده می‌شود</span></td><td><span lang="en">LCD retention: tray → Clear ghost image, or use Aurora / Carbon.</span><span lang="fa">تصویر ماندگار LCD: منوی آیکون ← Clear ghost image، یا تم Aurora / Carbon.</span></td></tr>
           </tbody>
         </table>
       </div>
     </div>
+
+    <h3 style="margin:40px 0 10px" lang="en">Run from source (advanced)</h3>
+    <h3 style="margin:40px 0 10px" lang="fa">اجرا از سورس (پیشرفته)</h3>
+    <p class="sub" lang="en"><a href="https://github.com/Plus98ir/Smart-Screen/archive/refs/heads/main.zip">Download the source ZIP</a>, extract it to a permanent folder, plug in the screen, close UsbMonitor.exe and double-click <code>install.bat</code> (admin). It sets up Python + packages, PawnIO and the autostart task. Settings are then <code>config.yaml</code> next to <code>main.py</code>.</p>
+    <p class="sub" lang="fa"><a href="https://github.com/Plus98ir/Smart-Screen/archive/refs/heads/main.zip">ZIP سورس را دانلود</a> و در یک پوشهٔ دائمی باز کنید، نمایشگر را وصل کنید، UsbMonitor.exe را ببندید و روی <code>install.bat</code> دوبار کلیک کنید (ادمین). پایتون و پکیج‌ها، PawnIO و تسک اجرای خودکار را آماده می‌کند. تنظیمات در <code>config.yaml</code> کنار <code>main.py</code> است.</p>
+    <table>
+      <tbody>
+        <tr><td><code>install.bat</code></td><td><span lang="en">Install or update (safe to run again)</span><span lang="fa">نصب یا به‌روزرسانی (اجرای دوباره مشکلی ندارد)</span></td></tr>
+        <tr><td><code>start.bat</code> / <code>stop.bat</code></td><td><span lang="en">Start / stop the background app</span><span lang="fa">اجرا / توقف برنامه در پس‌زمینه</span></td></tr>
+        <tr><td><code>run-console.bat</code></td><td><span lang="en">Run in a console to see errors</span><span lang="fa">اجرا در کنسول برای دیدن خطاها</span></td></tr>
+        <tr><td><code>uninstall.bat</code></td><td><span lang="en">Remove the autostart task (files stay)</span><span lang="fa">حذف تسک اجرای خودکار (فایل‌ها می‌مانند)</span></td></tr>
+      </tbody>
+    </table>
   </section>
 </main>
 

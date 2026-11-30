@@ -4,8 +4,9 @@ import os
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONT_DIR = os.path.join(APP_DIR, "fonts")
+from core.paths import RES_DIR
+
+FONT_DIR = os.path.join(RES_DIR, "fonts")
 S = 2  # supersampling factor
 
 FONTS = {

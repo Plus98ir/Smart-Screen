@@ -1,14 +1,16 @@
 # Smart-Screen logger (replaces upstream library/log.py)
 import logging
-import os
+import sys
 from logging.handlers import RotatingFileHandler
 
-_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from core.paths import LOG_PATH
+
+_handlers = [RotatingFileHandler(LOG_PATH, maxBytes=1_000_000, backupCount=1, encoding="utf-8")]
+if sys.stderr is not None:  # a windowed exe has no stderr
+    _handlers.append(logging.StreamHandler())
 logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(message)s",
-    handlers=[RotatingFileHandler(os.path.join(_dir, "smartscreen.log"), maxBytes=1_000_000, backupCount=1,
-                                  encoding="utf-8"),
-              logging.StreamHandler()],
+    handlers=_handlers,
     datefmt="%Y-%m-%d %H:%M:%S")
 logger = logging.getLogger("smartscreen")
 logger.setLevel(logging.INFO)

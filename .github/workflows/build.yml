@@ -1,0 +1,101 @@
+# Builds Smart-Screen.exe (PyInstaller) + the Inno Setup installer and publishes them in the
+# "latest" release of this repo. Newest installer, fixed link:
+#   https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe
+name: Build installer
+
+# one build at a time: an older run's release step could delete a newer run's versioned file
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - main.py
+      - settings.py
+      - core/**
+      - library/**
+      - fonts/**
+      - external/**
+      - assets/**
+      - installer/**
+      - smartscreen.spec
+      - build.ps1
+      - requirements.txt
+      - .github/workflows/build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      # the version goes up by itself every 10 builds: builds 10-19 = 1.1, 20-29 = 1.2 (build.ps1 does the same)
+      - name: Version
+        shell: bash
+        run: echo "VERSION=1.$(( BUILD / 10 ))" >> "$GITHUB_ENV"
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $found = @("$env:ProgramFiles\Inno Setup 7", "${env:ProgramFiles(x86)}\Inno Setup 7",
+                     "$env:ProgramFiles\Inno Setup 6", "${env:ProgramFiles(x86)}\Inno Setup 6") |
+                   Where-Object { Test-Path "$_\ISCC.exe" }
+          if ($found) { Write-Host "Inno Setup already installed: $($found | Select-Object -First 1)" }
+          else { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { exit 1 } }
+      - name: Build exe + installer
+        shell: pwsh
+        run: .\build.ps1 -Build $env:BUILD -Installer
+      # no screen on the runner: --preview writes frames to preview.png instead of the panel
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $data = Join-Path $env:LOCALAPPDATA "Smart-Screen"
+          $exe = (Resolve-Path "dist\Smart-Screen\Smart-Screen.exe").Path
+          $p = Start-Process $exe -ArgumentList '--preview', '--no-task' -PassThru
+          Start-Sleep -Seconds 15
+          $running = -not $p.HasExited
+          & $exe --stop
+          $null = $p.WaitForExit(20)
+          if (-not $p.HasExited) { Stop-Process $p -Force }
+          $log = Join-Path $data "smartscreen.log"
+          if (Test-Path $log) { Get-Content $log -Tail 40 } else { Write-Host "NO LOG at $log" }
+          $text = if (Test-Path $log) { Get-Content $log -Raw } else { "" }
+          $fail = $false
+          if (-not $running) { Write-Host "::error::exe exited before the 15 s were over"; $fail = $true }
+          if ($text -match "Traceback") { Write-Host "::error::Traceback in the log"; $fail = $true }
+          if ($text -notmatch "build $env:BUILD starting") { Write-Host "::error::log has no 'build $env:BUILD starting'"; $fail = $true }
+          if (-not (Test-Path (Join-Path $data "preview.png"))) { Write-Host "::error::preview.png missing"; $fail = $true }
+          if ($fail) { exit 1 }
+          Write-Host "Smoke test OK"
+      - name: Publish to the latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          v="v$VERSION-build$BUILD"
+          notes="Smart-Screen v$VERSION build $BUILD (${GITHUB_SHA::7}). Download Smart-Screen-Setup.exe and run it: it installs to Program Files, starts with Windows without a UAC prompt and installs the PawnIO driver for CPU temperatures. To update, run the new setup over the old one. Settings stay in %LOCALAPPDATA%\Smart-Screen. Smart-Screen-Setup-$v.exe is the same file with the version in its name."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "Smart-Screen — latest build" --notes "$notes" --latest
+          else
+            gh release create latest --target "$GITHUB_SHA" --title "Smart-Screen — latest build" --notes "$notes" --latest
+          fi
+          gh release upload latest dist/Smart-Screen-Setup.exe "dist/Smart-Screen-Setup-$v.exe" --clobber
+          # one versioned copy: remove older ones
+          gh release view latest --json assets --jq '.assets[].name' \
+            | grep -E '^Smart-Screen-Setup-v[0-9.]+-build[0-9]+\.exe$' | grep -vx "Smart-Screen-Setup-$v.exe" \
+            | while read -r old; do gh release delete-asset latest "$old" -y; done
+          gh release view latest --json assets --jq '.assets[] | "\(.name)  \(.size)"'

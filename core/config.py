@@ -1,12 +1,11 @@
-"""Config loading/saving for Smart-Screen (config.yaml next to main.py)."""
+"""Config loading/saving for Smart-Screen (config.yaml in paths.DATA_DIR)."""
 import copy
 import os
 import threading
 
 import yaml
 
-APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG_PATH = os.path.join(APP_DIR, "config.yaml")
+from core.paths import CONFIG_PATH
 
 PAGES = ["overview", "network", "storage", "clock"]
 ORIENTATIONS = ["landscape", "portrait"]

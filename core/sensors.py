@@ -17,9 +17,9 @@ import time
 
 import psutil
 
+from core.paths import RES_DIR
 from library.log import logger
 
-APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IS_WINDOWS = platform.system() == "Windows"
 NAN = math.nan
 HISTORY = 90  # samples kept for graphs (1 per second)
@@ -75,7 +75,7 @@ class LHM:
     """Thin wrapper around LibreHardwareMonitorLib.dll."""
 
     def __init__(self):
-        dll_dir = os.path.join(APP_DIR, "external", "LibreHardwareMonitor")
+        dll_dir = os.path.join(RES_DIR, "external", "LibreHardwareMonitor")
         import clr  # pythonnet
         clr.AddReference(os.path.join(dll_dir, "LibreHardwareMonitorLib.dll"))
         clr.AddReference(os.path.join(dll_dir, "HidSharp.dll"))

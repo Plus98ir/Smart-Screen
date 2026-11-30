@@ -4,9 +4,12 @@ import sys
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
-os.chdir(APP_DIR)
-sys.path.insert(0, APP_DIR)
+if not getattr(sys, "frozen", False):  # dev mode: make core/ importable
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from core.paths import DATA_DIR, RES_DIR  # noqa: E402
+
+os.chdir(DATA_DIR)
 
 import psutil  # noqa: E402
 
@@ -21,6 +24,7 @@ from core.pages import render_view  # noqa: E402
 from core.pages import PAGE_TITLES  # noqa: E402
 from core.themes import THEMES  # noqa: E402
 from core.transitions import EFFECTS  # noqa: E402
+from core.version import label as version_label  # noqa: E402
 
 
 def com_ports():
@@ -36,7 +40,11 @@ class SettingsWindow:
         self.cfg = Config()
         c = self.cfg
         self.root = root = tk.Tk()
-        root.title("Smart-Screen — Settings")
+        root.title(f"Smart-Screen {version_label()} — Settings")
+        try:
+            root.iconbitmap(os.path.join(RES_DIR, "assets", "smartscreen.ico"))
+        except tk.TclError:
+            pass
         root.resizable(False, False)
         try:
             root.call("tk", "scaling", 1.3)
@@ -280,5 +288,9 @@ class SettingsWindow:
         self.root.mainloop()
 
 
-if __name__ == "__main__":
+def main():
     SettingsWindow().run()
+
+
+if __name__ == "__main__":
+    main()

@@ -4,6 +4,10 @@ Usage:
   pythonw main.py              run with tray icon (normal use)
   python main.py --console     run without tray icon, log to console
   python main.py --preview     no screen: write frames to preview.png (for testing themes)
+  python main.py --settings    open the Settings window only (does not start the monitor)
+  python main.py --stop        ask the running instance to quit (same as stop.bat)
+  Smart-Screen.exe             without admin rights it starts the elevated "Smart-Screen" scheduled task
+                               if that exists (CPU temps need admin); --no-task runs this copy instead
 """
 import argparse
 import datetime as dt
@@ -14,9 +18,79 @@ import sys
 import threading
 import time
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
-os.chdir(APP_DIR)
-sys.path.insert(0, APP_DIR)
+if not getattr(sys, "frozen", False):  # dev mode: make core/ and library/ importable
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from core.paths import DATA_DIR, FROZEN, LOG_PATH, PREVIEW_PATH  # noqa: E402
+
+os.chdir(DATA_DIR)
+
+LOCK_PORT = 47815
+TASK_NAME = "Smart-Screen"  # scheduled task (at logon, highest privileges) created by the installer
+_NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
+
+
+def port_busy():
+    """True while a Smart-Screen instance holds the lock port."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s.bind(("127.0.0.1", LOCK_PORT))
+        return False
+    except OSError:
+        return True
+    finally:
+        s.close()
+
+
+def stop_running(wait=15.0):
+    """--stop: ask the running instance to quit (like stop.bat) and wait until it has let go of the lock."""
+    def say(msg):
+        if sys.stdout is not None:
+            print(msg)
+    if not port_busy():  # connecting to a closed port takes ~2 s on Windows; skip it
+        say("Smart-Screen is not running.")
+        return
+    try:
+        with socket.create_connection(("127.0.0.1", LOCK_PORT), timeout=3) as c:
+            c.sendall(b"quit")
+    except OSError:
+        say("Smart-Screen is not running.")
+        return
+    end = time.time() + wait
+    while time.time() < end and port_busy():
+        time.sleep(0.3)
+    say("Smart-Screen stopped." if not port_busy() else "Smart-Screen was asked to quit (still closing).")
+
+
+def handoff_to_task():
+    """Frozen exe started without admin rights (double-click / Start menu): if the installer's scheduled
+    task exists, start that elevated copy instead (no UAC prompt; admin is needed for CPU temps)."""
+    try:
+        import ctypes
+        if ctypes.windll.shell32.IsUserAnAdmin():
+            return False
+        quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL,
+                 "creationflags": _NO_WINDOW}
+        if subprocess.run(["schtasks", "/Query", "/TN", TASK_NAME], timeout=10, **quiet).returncode != 0:
+            return False
+        return subprocess.run(["schtasks", "/Run", "/TN", TASK_NAME], timeout=10, **quiet).returncode == 0
+    except Exception:
+        return False
+
+
+if __name__ == "__main__":
+    _argv = sys.argv[1:]
+    if "--stop" in _argv:  # no lock, no log: just ask the running instance to quit
+        stop_running()
+        sys.exit(0)
+    if "--settings" in _argv:
+        # Settings window only: no single-instance lock, no sensors / log handlers of the main app
+        import settings  # noqa: E402
+        settings.main()
+        sys.exit(0)
+    if FROZEN and os.name == "nt" and not {"--console", "--preview", "--no-task"} & set(_argv) \
+            and handoff_to_task():
+        sys.exit(0)
 
 from library.log import logger  # noqa: E402
 from core.config import Config, PAGES, ORIENTATIONS, MIRRORS  # noqa: E402
@@ -26,10 +100,10 @@ from core.screen import Screen, PreviewScreen, size_for  # noqa: E402
 from core.sensors import Stats  # noqa: E402
 from core.themes import THEMES, get_theme  # noqa: E402
 from core.draw import set_text_size, TEXT_SIZES  # noqa: E402
+from core.version import label as version_label  # noqa: E402
 from core.transitions import EFFECTS, EFFECT_NAMES  # noqa: E402
 from PIL import Image  # noqa: E402
 
-LOCK_PORT = 47815
 # white-heavy colour cycle used by "Clear ghost image" (helps LCD image retention fade)
 WIPE_COLORS = [(255, 255, 255), (255, 0, 0), (255, 255, 255), (0, 255, 0), (255, 255, 255), (0, 0, 255),
                (255, 255, 255), (128, 128, 128)]
@@ -45,6 +119,12 @@ def single_instance(retries=10):
         except OSError:
             time.sleep(0.5)
     return None
+
+
+def spawn(cmd):
+    """Start a detached child process without flashing a console window."""
+    flags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
+    return subprocess.Popen(cmd, cwd=DATA_DIR, creationflags=flags)
 
 
 def in_window(now: dt.datetime, start: str, end: str) -> bool:
@@ -64,7 +144,7 @@ class App:
         self.preview = preview
         self.stats = Stats(self.cfg)
         self.online = Online(self.cfg)
-        self.screen = PreviewScreen(os.path.join(APP_DIR, "preview.png")) if preview \
+        self.screen = PreviewScreen(PREVIEW_PATH) if preview \
             else Screen(self.cfg.get("display", "com_port", default="AUTO"))
         self.stop_evt = threading.Event()
         self.status = "Starting…"
@@ -114,7 +194,7 @@ class App:
     def notify(self):
         if self.icon:
             try:
-                self.icon.title = f"Smart-Screen — {self.status}"
+                self.icon.title = f"Smart-Screen {version_label()} — {self.status}"
                 self.icon.update_menu()
             except Exception:
                 pass
@@ -268,22 +348,25 @@ class App:
                                   checked=is_("display", "transition", value=e), radio=True) for e in EFFECTS])
 
         def open_settings(icon, item):
-            exe = sys.executable
-            if exe.lower().endswith("python.exe"):
-                exe = exe[:-10] + "pythonw.exe"
-            subprocess.Popen([exe, os.path.join(APP_DIR, "settings.py")], cwd=APP_DIR)
+            if FROZEN:
+                cmd = [sys.executable, "--settings"]
+            else:
+                exe = sys.executable
+                if exe.lower().endswith("python.exe"):
+                    exe = exe[:-10] + "pythonw.exe"
+                cmd = [exe, os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.py")]
+            spawn(cmd)
 
         def open_log(icon, item):
-            path = os.path.join(APP_DIR, "smartscreen.log")
-            if hasattr(os, "startfile"):
-                os.startfile(path)
+            if hasattr(os, "startfile") and os.path.exists(LOG_PATH):
+                os.startfile(LOG_PATH)
 
         def restart(icon, item):
             self.restart_requested = True
             self.quit()
 
         menu = Menu(
-            Item(lambda i: f"Smart-Screen — {self.status}", None, enabled=False),
+            Item(lambda i: f"Smart-Screen {version_label()} — {self.status}", None, enabled=False),
             Menu.SEPARATOR,
             Item("Theme", theme_menu),
             Item("Page", page_menu),
@@ -308,7 +391,7 @@ class App:
             Item("Restart", restart),
             Item("Quit", lambda icon, item: self.quit()),
         )
-        self.icon = pystray.Icon("SmartScreen", img, "Smart-Screen", menu)
+        self.icon = pystray.Icon("SmartScreen", img, f"Smart-Screen {version_label()}", menu)
         return self.icon
 
     wipe_minutes = 0
@@ -357,13 +440,25 @@ def main():
     ap = argparse.ArgumentParser(description="Smart-Screen system monitor")
     ap.add_argument("--console", action="store_true", help="no tray icon")
     ap.add_argument("--preview", action="store_true", help="no screen, write preview.png")
+    ap.add_argument("--settings", action="store_true", help="open only the Settings window")
+    ap.add_argument("--stop", action="store_true", help="ask the running Smart-Screen to quit")
+    ap.add_argument("--no-task", action="store_true",
+                    help="exe: run this copy, do not hand off to the elevated scheduled task")
     args = ap.parse_args()
+    if args.stop:  # normally handled at the top of this file; kept for `import main; main.main()`
+        stop_running()
+        return
+    if args.settings:
+        import settings
+        settings.main()
+        return
 
     lock = single_instance()
     if lock is None:
         logger.error("Smart-Screen is already running")
         sys.exit(1)
-    logger.info("Smart-Screen starting (Python %s)", sys.version.split()[0])
+    logger.info("Smart-Screen %s starting (Python %s%s)", version_label(), sys.version.split()[0],
+                ", frozen" if FROZEN else "")
     app = App(preview=args.preview)
     tray = not args.console
 
@@ -384,7 +479,7 @@ def main():
     finally:
         lock.close()
     if app.restart_requested:
-        subprocess.Popen([sys.executable] + sys.argv, cwd=APP_DIR)
+        spawn([sys.executable] + (sys.argv[1:] if FROZEN else sys.argv))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 <h1 align="center">Smart-Screen</h1>
 
-<p align="center"><a href="https://hits.sh/github.com/Plus98ir/Smart-Screen/"><img src="https://hits.sh/github.com/Plus98ir/Smart-Screen.svg?style=for-the-badge&label=views&color=2563eb" alt="Views"></a> <a href="https://corenetbase.com/#support"><img src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-e11d2a?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support"></a></p>
+<p align="center"><a href="https://hits.sh/github.com/Plus98ir/Smart-Screen/"><img src="https://hits.sh/github.com/Plus98ir/Smart-Screen.svg?style=for-the-badge&label=views&color=2563eb" alt="Views"></a> <a href="https://corenetbase.com/#support"><img src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-e11d2a?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support"></a> <a href="https://github.com/Plus98ir/Smart-Screen/releases/latest"><img src="https://img.shields.io/github/release-date/Plus98ir/Smart-Screen?style=for-the-badge&label=latest%20build&color=8b7cf6" alt="Latest build"></a> <a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><img src="https://img.shields.io/github/downloads/Plus98ir/Smart-Screen/total?style=for-the-badge&label=downloads&color=2ea44f" alt="Downloads"></a></p>
 
 <div align="center">
 
@@ -27,7 +27,7 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 
 **A modern replacement for the "UsbMonitor" app of 3.5" USB system-monitor screens (Turing Smart Screen rev A and clones).**
 
-[Website](https://plus98ir.github.io/Smart-Screen/)
+<a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ Download Smart-Screen v1.0 build 1</b></a> (Windows installer, 30 MB) · [Website](https://corenetbase.com/Smart-Screen/)
 
 <img src="docs/screenshots/carbon-landscape.png" alt="Smart-Screen, Carbon theme, landscape" width="100%">
 
@@ -46,9 +46,9 @@ Both are found automatically (by USB ID or serial number). If yours shows up as 
 
 **Not supported (different protocol):** Turing 2.1" / 5" / 8.8" (rev C), XuanFang 3.5" (rev B), Kipye / WeAct screens (rev D). For those, use [turing-smart-screen-python](https://github.com/mathoudebine/turing-smart-screen-python).
 
-**Computer:** Windows 10 / 11, 64-bit. Python 3.10+ (the installer installs Python 3.14 with winget if none is found).
+**Computer:** Windows 10 / 11, 64-bit. No Python needed with the installer (Python 3.10+ is only for the "run from source" way).
 
-> Close the vendor **UsbMonitor.exe** first. Only one program can use the screen's COM port at a time; the installer offers to turn off its autostart.
+> Close the vendor **UsbMonitor.exe** first. Only one program can use the screen's COM port at a time; the setup offers to turn off its autostart.
 
 ## Features
 
@@ -120,6 +120,24 @@ Settings window with live preview:
 
 ## Install
 
+### Download (recommended)
+
+<p align="center"><a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ Download Smart-Screen v1.0 build 1</b></a><br>(installer, 30 MB, Windows 10 / 11 64-bit, no Python needed)</p>
+
+1. Plug in the screen and run **`Smart-Screen-Setup.exe`**. Windows SmartScreen may say "Windows protected your PC" because the file is not code-signed: click **More info → Run anyway**.
+2. Accept the admin prompt and click through the wizard. The setup:
+   - installs to `C:\Program Files\Smart-Screen`
+   - starts Smart-Screen when you sign in, **without a UAC prompt** (a scheduled task with admin rights, needed for CPU temperatures)
+   - installs the **PawnIO** driver that LibreHardwareMonitor needs for CPU temperatures (if it is not there yet)
+   - closes UsbMonitor and turns off its autostart (both cannot use the screen at once)
+   - adds Start menu items: **Smart-Screen**, **Smart-Screen Settings**, **Stop Smart-Screen**
+3. The tray icon appears. Right-click → **Settings…** to pick theme, orientation, pages, weather city and more.
+
+Your settings and the log live in `%LOCALAPPDATA%\Smart-Screen` (`config.yaml`, `smartscreen.log`) and are kept when you update or uninstall.
+**Update:** run the newer `Smart-Screen-Setup.exe` over the old one. **Uninstall:** Windows **Settings → Apps → Installed apps → Smart-Screen**.
+
+### Run from source (advanced)
+
 1. **Download**: green **Code** button → **Download ZIP**, then extract it to a permanent folder (for example `Documents\Smart-Screen`).
 2. Plug in the screen and **close UsbMonitor.exe** if it is running.
 3. Double-click **`install.bat`** and accept the admin prompt. It:
@@ -127,7 +145,6 @@ Settings window with live preview:
    - finds or installs Python, creates `.venv` and installs the packages (offline wheels for Python 3.14 are included; other versions download from PyPI)
    - installs the **PawnIO** driver that LibreHardwareMonitor needs for CPU temperatures
    - creates the **"Smart-Screen"** scheduled task (starts at logon, with admin rights) and starts the app
-4. The tray icon appears. Right-click → **Settings…** to pick theme, orientation, pages, weather city and more.
 
 | File | What it does |
 |---|---|
@@ -136,19 +153,21 @@ Settings window with live preview:
 | `run-console.bat` | Run in a console window to see errors |
 | `uninstall.bat` | Remove the scheduled task (your files stay) |
 
-Settings are saved in `config.yaml` next to `main.py` and reload by themselves when the file changes. The log is `smartscreen.log`.
+When run from source, settings are saved in `config.yaml` next to `main.py` and the log is `smartscreen.log`; the config reloads by itself when the file changes.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
 | "Screen not found" in the tray | Close UsbMonitor.exe, replug the USB cable, or pick the COM port in Settings → Screen port |
-| CPU temperature is empty | The app must run as admin (use `start.bat` / the scheduled task, not `python main.py`) and PawnIO must be installed (run `install.bat` again) |
+| CPU temperature is empty | The app must run as admin (start it from the Start menu **Smart-Screen**, which uses the admin task, not `python main.py`) and PawnIO must be installed (run the setup again and tick the PawnIO option) |
 | Picture is upside down | Tray → Rotate / Flip → Flip 180° |
 | Text is too small | Tray → Text size → Large or Extra large |
 | Faint old image shows through dark themes | That is LCD retention from the old app: try tray → Clear ghost image, or the Aurora / Carbon themes |
 | Page change looks slow | That is the USB speed (about 1 s per full frame). Fade hides the drawing best; None is the plain redraw |
-| Weather stays empty | Check the city name in Settings → Weather & names; the log (`smartscreen.log`) says which lookup failed |
+| Weather stays empty | Check the city name in Settings → Weather & names; the log (`%LOCALAPPDATA%\Smart-Screen\smartscreen.log`) says which lookup failed |
+| Windows says "protected your PC" when I run the setup | The file is not code-signed (yet). Click **More info → Run anyway** |
+| How do I stop / restart it? | Start menu → **Stop Smart-Screen**, then **Smart-Screen** (settings: **Smart-Screen Settings**) |
 | Ping shows < 1 ms with a VPN | Use a URL target (default), not a local address; latency is measured over HTTP for this reason |
 
 ## For developers

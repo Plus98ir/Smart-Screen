@@ -1,6 +1,6 @@
 <h1 align="center">Smart-Screen</h1>
 
-<p align="center"><a href="https://hits.sh/github.com/Plus98ir/Smart-Screen/"><img src="https://hits.sh/github.com/Plus98ir/Smart-Screen.svg?style=for-the-badge&label=views&color=2563eb" alt="Views"></a> <a href="https://corenetbase.com/#support"><img src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-e11d2a?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support"></a></p>
+<p align="center"><a href="https://hits.sh/github.com/Plus98ir/Smart-Screen/"><img src="https://hits.sh/github.com/Plus98ir/Smart-Screen.svg?style=for-the-badge&label=views&color=2563eb" alt="Views"></a> <a href="https://corenetbase.com/#support"><img src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-e11d2a?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support"></a> <a href="https://github.com/Plus98ir/Smart-Screen/releases/latest"><img src="https://img.shields.io/github/release-date/Plus98ir/Smart-Screen?style=for-the-badge&label=latest%20build&color=8b7cf6" alt="Latest build"></a> <a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><img src="https://img.shields.io/github/downloads/Plus98ir/Smart-Screen/total?style=for-the-badge&label=downloads&color=2ea44f" alt="Downloads"></a></p>
 
 <div align="center">
 
@@ -29,7 +29,7 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 
 **جایگزین مدرن برنامهٔ «UsbMonitor» برای نمایشگرهای ۳٫۵ اینچی USB مانیتورینگ سیستم (Turing Smart Screen نسخهٔ rev A و مشابه‌ها).**
 
-[وب‌سایت](https://plus98ir.github.io/Smart-Screen/)
+<a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ دانلود Smart-Screen v1.0 build 1</b></a> (نصب‌کنندهٔ ویندوز، ۳۰ مگابایت) · [وب‌سایت](https://corenetbase.com/Smart-Screen/)
 
 <img src="docs/screenshots/carbon-landscape.png" alt="Smart-Screen با تم Carbon" width="100%">
 
@@ -48,7 +48,7 @@ Smart-Screen با **پروتکل سریال rev A** (USB CDC، سرعت 115200) 
 
 **پشتیبانی نمی‌شود (پروتکل متفاوت):** Turing مدل‌های ۲٫۱، ۵ و ۸٫۸ اینچ (rev C)، XuanFang سه‌ونیم اینچ (rev B)، Kipye و WeAct (rev D). برای این‌ها از [turing-smart-screen-python](https://github.com/mathoudebine/turing-smart-screen-python) استفاده کنید.
 
-**کامپیوتر:** ویندوز ۱۰ یا ۱۱ (۶۴ بیتی). پایتون 3.10 به بالا (اگر نباشد، نصب‌کننده پایتون 3.14 را با winget نصب می‌کند).
+**کامپیوتر:** ویندوز ۱۰ یا ۱۱ (۶۴ بیتی). با نصب‌کننده به پایتون نیازی نیست (پایتون 3.10 به بالا فقط برای «اجرا از سورس» لازم است).
 
 > اول برنامهٔ سازنده یعنی **UsbMonitor.exe** را ببندید. پورت COM نمایشگر فقط دست یک برنامه می‌تواند باشد؛ نصب‌کننده پیشنهاد می‌دهد اجرای خودکارش را خاموش کند.
 
@@ -122,6 +122,26 @@ Smart-Screen با **پروتکل سریال rev A** (USB CDC، سرعت 115200) 
 
 ## نصب
 
+### دانلود (پیشنهادی)
+
+<p align="center"><a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ دانلود Smart-Screen v1.0 build 1</b></a><br>(نصب‌کننده، ۳۰ مگابایت، ویندوز ۱۰ / ۱۱ ۶۴ بیتی، بدون نیاز به پایتون)</p>
+
+۱. نمایشگر را وصل کنید و **`Smart-Screen-Setup.exe`** را اجرا کنید. چون فایل امضای دیجیتال ندارد، ممکن است ویندوز بنویسد «Windows protected your PC»: روی **More info ← Run anyway** بزنید.
+
+۲. اجازهٔ ادمین بدهید و مراحل را بروید جلو. نصب‌کننده:
+   - در `C:\Program Files\Smart-Screen` نصب می‌کند
+   - برنامه را هنگام ورود به ویندوز اجرا می‌کند، **بدون پنجرهٔ UAC** (تسک زمان‌بندی‌شده با دسترسی ادمین که برای دمای CPU لازم است)
+   - درایور **PawnIO** را (اگر نصب نباشد) برای دمای CPU نصب می‌کند
+   - UsbMonitor را می‌بندد و اجرای خودکارش را خاموش می‌کند (هر دو با هم نمی‌توانند از نمایشگر استفاده کنند)
+   - به منوی Start این‌ها را اضافه می‌کند: **Smart-Screen**، **Smart-Screen Settings**، **Stop Smart-Screen**
+
+۳. آیکون کنار ساعت ویندوز ظاهر می‌شود. راست‌کلیک ← **Settings…** برای انتخاب تم، جهت، صفحه‌ها، شهر آب‌وهوا و بقیه.
+
+تنظیمات و گزارش در `%LOCALAPPDATA%\Smart-Screen` هستند (`config.yaml` و `smartscreen.log`) و با به‌روزرسانی یا حذف برنامه می‌مانند.
+**به‌روزرسانی:** `Smart-Screen-Setup.exe` جدیدتر را روی قبلی اجرا کنید. **حذف:** در ویندوز **Settings ← Apps ← Installed apps ← Smart-Screen**.
+
+### اجرا از سورس (پیشرفته)
+
 ۱. **دانلود**: دکمهٔ سبز **Code** ← **Download ZIP**، بعد آن را در یک پوشهٔ دائمی باز کنید (مثلاً `Documents\Smart-Screen`).
 
 ۲. نمایشگر را وصل کنید و اگر **UsbMonitor.exe** باز است، ببندیدش.
@@ -132,8 +152,6 @@ Smart-Screen با **پروتکل سریال rev A** (USB CDC، سرعت 115200) 
    - درایور **PawnIO** را که LibreHardwareMonitor برای دمای CPU لازم دارد نصب می‌کند
    - تسک **«Smart-Screen»** را می‌سازد (اجرا هنگام ورود به ویندوز، با دسترسی ادمین) و برنامه را اجرا می‌کند
 
-۴. آیکون کنار ساعت ویندوز ظاهر می‌شود. راست‌کلیک ← **Settings…** برای انتخاب تم، جهت، صفحه‌ها، شهر آب‌وهوا و بقیه.
-
 | فایل | کارش |
 |---|---|
 | `install.bat` | نصب یا به‌روزرسانی (اجرای دوباره مشکلی ندارد) |
@@ -141,19 +159,21 @@ Smart-Screen با **پروتکل سریال rev A** (USB CDC، سرعت 115200) 
 | `run-console.bat` | اجرا در پنجرهٔ کنسول برای دیدن خطاها |
 | `uninstall.bat` | حذف تسک زمان‌بندی‌شده (فایل‌ها می‌مانند) |
 
-تنظیمات در `config.yaml` کنار `main.py` ذخیره می‌شود و با تغییر فایل خودکار دوباره خوانده می‌شود. فایل گزارش: `smartscreen.log`.
+در حالت اجرا از سورس، تنظیمات در `config.yaml` کنار `main.py` و گزارش در `smartscreen.log` ذخیره می‌شود.
 
 ## رفع مشکل
 
 | مشکل | راه‌حل |
 |---|---|
 | در منوی آیکون «Screen not found» می‌بینید | UsbMonitor.exe را ببندید، کابل USB را جدا و وصل کنید، یا پورت COM را در Settings → Screen port انتخاب کنید |
-| دمای CPU خالی است | برنامه باید با دسترسی ادمین اجرا شود (با `start.bat` یا تسک، نه `python main.py`) و PawnIO نصب باشد (`install.bat` را دوباره اجرا کنید) |
+| دمای CPU خالی است | برنامه باید با دسترسی ادمین اجرا شود (از منوی Start گزینهٔ **Smart-Screen** را بزنید که از تسک ادمین استفاده می‌کند، نه `python main.py`) و PawnIO نصب باشد (نصب‌کننده را دوباره اجرا کنید و گزینهٔ PawnIO را بزنید) |
 | تصویر وارونه است | منوی آیکون ← Rotate / Flip ← Flip 180° |
 | متن خیلی ریز است | منوی آیکون ← Text size ← Large یا Extra large |
 | تصویر کم‌رنگ قبلی زیر تم‌های تیره دیده می‌شود | این تصویر ماندگار LCD از برنامهٔ قبلی است: منوی آیکون ← Clear ghost image، یا تم‌های Aurora / Carbon |
 | عوض شدن صفحه کند به نظر می‌رسد | این سرعت USB است (حدود ۱ ثانیه برای هر فریم کامل). Fade کشیده شدن را بهتر از همه پنهان می‌کند؛ None همان بازکشی ساده است |
-| آب‌وهوا خالی می‌ماند | نام شهر را در Settings → Weather & names بررسی کنید؛ فایل گزارش (`smartscreen.log`) می‌گوید کدام جست‌وجو خطا داده |
+| آب‌وهوا خالی می‌ماند | نام شهر را در Settings → Weather & names بررسی کنید؛ فایل گزارش (`%LOCALAPPDATA%\Smart-Screen\smartscreen.log`) می‌گوید کدام جست‌وجو خطا داده |
+| موقع اجرای نصب‌کننده ویندوز می‌نویسد «protected your PC» | فایل (فعلاً) امضای دیجیتال ندارد. روی **More info ← Run anyway** بزنید |
+| چطور برنامه را متوقف / دوباره اجرا کنم؟ | منوی Start ← **Stop Smart-Screen** و بعد **Smart-Screen** (تنظیمات: **Smart-Screen Settings**) |
 | با VPN پینگ زیر ۱ میلی‌ثانیه است | مقصد را آدرس URL بگذارید (پیش‌فرض)، نه آدرس محلی؛ تأخیر به همین دلیل با HTTP اندازه گرفته می‌شود |
 
 ## برای برنامه‌نویس‌ها
