@@ -60,6 +60,7 @@ DEFAULTS = {
         "mode": "auto",              # auto (install right away) | ask (tray shows it) | off (manual check only)
         "check_hours": 6,            # hours between checks (installed exe only)
         "url": DEFAULT_UPDATE_URL,   # version.json published by the CI in the "latest" release
+        "proxy": "",                 # http proxy for updates, e.g. 127.0.0.1:10808 (empty = direct, then auto)
     },
     "clock_24h": True,
     "date_format": "text",           # text (16 Mehr 1405) | numeric (1405/07/16) | both

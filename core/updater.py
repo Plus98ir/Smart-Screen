@@ -59,6 +59,11 @@ DETACHED_PROCESS = 0x00000008
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 
+# local proxy apps tried when the direct connection fails: v2rayN (10808 mixed, 10809 http), Hiddify / NekoRay
+# (2080 / 12334), Clash (7890)
+LOCAL_PROXY_PORTS = (10808, 10809, 2080, 12334, 7890)
+_UNSET = object()
+
 # TEST HOOK ONLY (tools/test_updater.py): "host:port" entries listed here may use plain http and any host.
 # Not a config key on purpose - shipped code always requires https (+ github hosts for the setup).
 _TEST_INSECURE_HOSTS = set()
@@ -166,6 +171,9 @@ class Updater:
         self._install_req = False
         self._notified_build = 0
         self._thread = None
+        self.detect_proxies = not force_active   # tests switch proxy auto-detection off
+        self._route = None              # proxy used by the current request (None = urllib default)
+        self._good_route = _UNSET       # last route that worked
         self.on_change = None           # called after every state change (tray menu refresh)
         self.first_delay = FIRST_CHECK_DELAY
         self.marker_delay = 5.0         # read updated-from.txt a little after start (tray icon exists then)
@@ -309,9 +317,37 @@ class Updater:
                     self._notify(f"Update check failed: {why}")
                 return False
 
+    def routes(self):
+        """Ways to reach GitHub, the last one that worked first. None = urllib default (env vars / Windows
+        proxy when switched on). Some networks block the GitHub download host on a direct connection
+        (TLS handshake times out) while a local proxy app works, so after the default route we try
+        update.proxy, the Windows proxy server even when it is switched off, and local proxy apps that
+        are listening (v2rayN, Hiddify / NekoRay, Clash). Only HTTP(-CONNECT) proxies work with urllib."""
+        out = []
+        own = _norm_proxy(self.cfg.get("update", "proxy", default=""))
+        if own:
+            out.append(own)
+        out.append(None)
+        if self.detect_proxies:
+            reg = _registry_proxy()
+            if reg:
+                out.append(reg)
+            out += [f"http://127.0.0.1:{p}" for p in LOCAL_PROXY_PORTS if _listening(p)]
+        uniq = []
+        for r in out:
+            if r not in uniq:
+                uniq.append(r)
+        if self._good_route is not _UNSET and self._good_route in uniq:
+            uniq.remove(self._good_route)
+            uniq.insert(0, self._good_route)
+        return uniq
+
     def _request(self, url, github_only, accept):
         check_url(url, github_only)
-        opener = urllib.request.build_opener(_CheckedRedirects(github_only))
+        handlers = [_CheckedRedirects(github_only)]
+        if self._route:
+            handlers.append(urllib.request.ProxyHandler({"http": self._route, "https": self._route}))
+        opener = urllib.request.build_opener(*handlers)
         req = urllib.request.Request(url, headers={
             "User-Agent": f"Smart-Screen-updater/{version.label()}", "Accept": accept, "Cache-Control": "no-cache"})
         return opener.open(req, timeout=TIMEOUT)
@@ -321,16 +357,30 @@ class Updater:
         for i in range(ATTEMPTS):
             if self._stop.is_set():
                 raise UpdateError("stopped")
-            try:
-                return fn()
-            except UpdateError:
-                raise                       # bad data / host: retrying will not help
-            except urllib.error.HTTPError as e:
-                last = e
-                if 400 <= e.code < 500 and e.code not in (408, 429):
-                    break
-            except (OSError, ValueError, http.client.HTTPException) as e:  # URLError, timeouts, resets
-                last = e
+            give_up = False
+            for route in self.routes():
+                if self._stop.is_set():
+                    raise UpdateError("stopped")
+                self._route = route
+                try:
+                    res = fn()
+                    if route != self._good_route:
+                        self.log.info("Updates: connected %s", f"via proxy {route}" if route else "directly")
+                    self._good_route = route
+                    return res
+                except UpdateError:
+                    raise                       # bad data / host: retrying will not help
+                except urllib.error.HTTPError as e:
+                    last = e
+                    if 400 <= e.code < 500 and e.code not in (408, 429):
+                        give_up = True          # same answer on every route
+                        break
+                except (OSError, ValueError, http.client.HTTPException) as e:  # URLError, timeouts, resets
+                    last = e
+                    self.log.info("Updates: %s %s failed (%s)", what,
+                                  f"via proxy {route}" if route else "direct", _reason(e))
+            if give_up:
+                break
             if i < ATTEMPTS - 1:
                 self.log.info("Updates: %s failed (%s), retrying", what, _reason(last))
                 if self._stop.wait(BACKOFF[min(i, len(BACKOFF) - 1)]):
@@ -524,6 +574,41 @@ def _sha256(path):
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _norm_proxy(v):
+    """'127.0.0.1:10808' / 'http://host:port' -> 'http://host:port'; anything else -> None."""
+    v = str(v or "").strip()
+    if not v:
+        return None
+    if "://" not in v:
+        v = "http://" + v
+    p = urllib.parse.urlsplit(v)
+    return f"{p.scheme}://{p.hostname}:{p.port}" if p.scheme in ("http", "https") and p.hostname and p.port else None
+
+
+def _registry_proxy():
+    """Windows 'ProxyServer' (HKCU Internet Settings) even when the proxy is switched off."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Internet Settings") as k:
+            v = str(winreg.QueryValueEx(k, "ProxyServer")[0] or "")
+    except (OSError, ImportError):
+        return None
+    if "=" in v:  # "http=host:port;https=host:port"
+        parts = dict(x.split("=", 1) for x in v.split(";") if "=" in x)
+        v = parts.get("https") or parts.get("http") or ""
+    return _norm_proxy(v)
+
+
+def _listening(port):
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.3):
+            return True
+    except OSError:
+        return False
 
 
 def _remove(path):

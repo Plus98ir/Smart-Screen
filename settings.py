@@ -134,12 +134,14 @@ class SettingsWindow:
         self._combo(f, 1, "Updates", ("update", "mode"), ["auto", "ask", "off"],
                     "auto = install at once · ask = tray asks · off = manual", readonly=True)
         self._spin(f, 2, "Check every (hours)", ("update", "check_hours"), 1, 168)
+        self._entry(f, 3, "Proxy for updates", ("update", "proxy"), width=22,
+                    hint="empty = direct, then local proxy apps (v2rayN…); HTTP only")
         ttk.Label(f, text="New builds come from the project's GitHub releases. The setup is checked (SHA-256) "
                           "before it runs; the screen is off for a few seconds while it updates. Settings stay.",
-                  foreground="#666", justify="left", wraplength=480).grid(row=3, column=0, columnspan=3, sticky="w", pady=(8, 8))
-        ttk.Button(f, text="Check for updates now", command=self.check_updates).grid(row=4, column=0, sticky="w")
+                  foreground="#666", justify="left", wraplength=480).grid(row=4, column=0, columnspan=3, sticky="w", pady=(8, 8))
+        ttk.Button(f, text="Check for updates now", command=self.check_updates).grid(row=6, column=0, sticky="w")
         self.upd_msg = ttk.Label(f, text="", foreground="#666")
-        self.upd_msg.grid(row=4, column=1, columnspan=2, sticky="w", padx=(8, 0))
+        self.upd_msg.grid(row=6, column=1, columnspan=2, sticky="w", padx=(8, 0))
 
         # ---------------- live preview (does not touch the screen until Apply)
         pv = ttk.LabelFrame(main, text="Preview", padding=10)
