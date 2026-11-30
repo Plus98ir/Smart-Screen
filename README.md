@@ -134,7 +134,7 @@ Settings window with live preview:
 3. The tray icon appears. Right-click → **Settings…** to pick theme, orientation, pages, weather city and more.
 
 Your settings and the log live in `%LOCALAPPDATA%\Smart-Screen` (`config.yaml`, `smartscreen.log`) and are kept when you update or uninstall.
-**Update:** run the newer `Smart-Screen-Setup.exe` over the old one. **Uninstall:** Windows **Settings → Apps → Installed apps → Smart-Screen**.
+**Updates are automatic:** the installed app checks GitHub every 6 hours, downloads a new build, checks its SHA-256 and installs it silently (the screen is off for a few seconds; settings stay). Change it in tray → **Updates** (Automatic / Ask first / Off) or **Settings → Updates**. You can also run a newer `Smart-Screen-Setup.exe` over the old one. **Uninstall:** Windows **Settings → Apps → Installed apps → Smart-Screen**.
 
 ### Run from source (advanced)
 

@@ -127,6 +127,20 @@ class SettingsWindow:
         ttk.Label(f, text="Changing this needs Restart from the tray menu.", foreground="#666").grid(
             row=5, column=0, columnspan=3, sticky="w")
 
+        # ---------------- Updates tab
+        f = self._tab(nb, "Updates")
+        ttk.Label(f, text=f"Installed: Smart-Screen {version_label()}").grid(row=0, column=0, columnspan=3,
+                                                                            sticky="w", pady=(0, 8))
+        self._combo(f, 1, "Updates", ("update", "mode"), ["auto", "ask", "off"],
+                    "auto = install at once · ask = tray asks · off = manual", readonly=True)
+        self._spin(f, 2, "Check every (hours)", ("update", "check_hours"), 1, 168)
+        ttk.Label(f, text="New builds come from the project's GitHub releases. The setup is checked (SHA-256) "
+                          "before it runs; the screen is off for a few seconds while it updates. Settings stay.",
+                  foreground="#666", justify="left", wraplength=480).grid(row=3, column=0, columnspan=3, sticky="w", pady=(8, 8))
+        ttk.Button(f, text="Check for updates now", command=self.check_updates).grid(row=4, column=0, sticky="w")
+        self.upd_msg = ttk.Label(f, text="", foreground="#666")
+        self.upd_msg.grid(row=4, column=1, columnspan=2, sticky="w", padx=(8, 0))
+
         # ---------------- live preview (does not touch the screen until Apply)
         pv = ttk.LabelFrame(main, text="Preview", padding=10)
         pv.grid(row=0, column=1, sticky="n", padx=(12, 0))
@@ -154,6 +168,16 @@ class SettingsWindow:
         self._after = None
         self.update_preview()
         self.set_status()
+
+    def check_updates(self):
+        """Ask the running app (control port 47815) to check now; the result shows as a tray notification."""
+        import socket
+        try:
+            with socket.create_connection(("127.0.0.1", 47815), timeout=2) as conn:
+                conn.sendall(b"check")
+            self.upd_msg.config(text="Checking… the result appears as a Windows notification.")
+        except OSError:
+            self.upd_msg.config(text="Smart-Screen is not running.")
 
     # ------------------------------------------------------------ widgets
     def _tab(self, nb, name):

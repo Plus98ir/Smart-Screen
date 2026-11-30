@@ -5,13 +5,15 @@
   -Mode Stop       stop a running Smart-Screen (exe or the old Python version) and optionally UsbMonitor.exe
   -Mode Install    config migration, old UsbMonitor autostart off, PawnIO, scheduled task "Smart-Screen"
   -Mode Uninstall  stop the app and delete the scheduled task
+  -Mode Start      start the app after an automatic update (setup /UPDATE=1): wait until the old task
+                   instance has ended, run the task, fall back to starting the exe directly
   -DryRun (alias -WhatIf) prints what would be done and changes nothing.
   Exit code 0 = ok (warnings are fine), 1 = hard failure (e.g. the scheduled task could not be created).
-  Log: %LOCALAPPDATA%\Smart-Screen\setup.log (Install), %TEMP%\smartscreen-setup-<mode>.log (others).
+  Log: %LOCALAPPDATA%\Smart-Screen\setup.log (Install, Start), %TEMP%\smartscreen-setup-<mode>.log (others).
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet("Install", "Stop", "Uninstall")][string]$Mode = "Install",
+    [ValidateSet("Install", "Stop", "Uninstall", "Start")][string]$Mode = "Install",
     [string]$InstallDir = "",
     [string]$ExePath = "",
     [string]$PawnIOSetup = "",
@@ -32,7 +34,7 @@ if (-not $ExePath) { $ExePath = Join-Path $InstallDir "Smart-Screen.exe" }
 $InstallDir = $InstallDir.TrimEnd("\")
 
 $LogFile = if ($DryRun) { $null }
-           elseif ($Mode -eq "Install") { Join-Path $DataDir "setup.log" }
+           elseif ($Mode -eq "Install" -or $Mode -eq "Start") { Join-Path $DataDir "setup.log" }
            else { Join-Path $env:TEMP "smartscreen-setup-$($Mode.ToLower()).log" }
 
 function Log($t, $level = "INFO") {
@@ -76,6 +78,44 @@ function Stop-UsbMonitor {
     if ($DryRun) { Log "would close UsbMonitor.exe ($($old.Count) process(es), it keeps the screen's COM port busy)"; return }
     $old | Stop-Process -Force -ErrorAction SilentlyContinue
     Log "Closed UsbMonitor.exe (it keeps the screen's COM port busy)"
+}
+
+# ------------------------------------------------------------------ start after an automatic update
+function Wait-Lock([int]$Seconds) {
+    $t0 = Get-Date
+    while (((Get-Date) - $t0).TotalSeconds -lt $Seconds) {
+        if (Test-LockBusy) { return $true }
+        Start-Sleep -Milliseconds 500
+    }
+    return (Test-LockBusy)
+}
+function Start-AfterUpdate {
+    # The updater starts the setup from inside the scheduled task's job object. The task turns "Ready" once the
+    # old app has exited (MultipleInstances IgnoreNew would ignore a /Run while it is still "Running"), so wait
+    # for that, start the task, and start the exe directly if the task cannot bring the app up.
+    if (Test-LockBusy) { Log "Start: Smart-Screen is already running"; return }
+    if ($DryRun) { Log "would wait until task '$TaskName' is not Running, start it, fall back to `"$ExePath`" --no-task"; return }
+    $t0 = Get-Date
+    while (((Get-Date) - $t0).TotalSeconds -lt 20) {
+        $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+        if (-not $task -or $task.State -ne "Running" -or (Test-LockBusy)) { break }
+        Start-Sleep -Milliseconds 500
+    }
+    if (Test-LockBusy) { Log "Start: Smart-Screen is already running"; return }
+    $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    if ($task -and ("$($task.State)" -eq "Ready" -or "$($task.State)" -eq "Queued")) {
+        try { Start-ScheduledTask -TaskName $TaskName; Log "Start: task '$TaskName' started" }
+        catch { Warn "Start: could not start task '$TaskName': $_" }
+        if (Wait-Lock 30) { Log "Start: Smart-Screen is running (task)"; return }
+        Warn "Start: the task did not bring Smart-Screen up within 30 s"
+    } elseif ($task) { Warn "Start: task '$TaskName' is $($task.State) - starting the exe directly" }
+    else { Warn "Start: task '$TaskName' does not exist - starting the exe directly" }
+    $alive = @(Get-Process -Name "Smart-Screen" -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like "$InstallDir\*" })
+    if ($alive.Count -and (Wait-Lock 30)) { Log "Start: Smart-Screen is running"; return }
+    if (-not (Test-Path $ExePath)) { throw "Smart-Screen.exe not found: $ExePath" }
+    Start-Process -FilePath $ExePath -ArgumentList "--no-task" -WorkingDirectory $InstallDir
+    if (Wait-Lock 30) { Log "Start: Smart-Screen started directly ($ExePath --no-task)" }
+    else { Warn "Start: Smart-Screen did not come up within 30 s" }
 }
 
 # ------------------------------------------------------------------ a) config migration
@@ -207,6 +247,9 @@ try {
             Disable-OldAutostart
             Install-PawnIO
             Register-SmartScreenTask
+        }
+        "Start" {
+            Start-AfterUpdate
         }
         "Uninstall" {
             Stop-SmartScreen

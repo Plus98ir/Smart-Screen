@@ -69,8 +69,9 @@ Name: "{group}\Uninstall Smart-Screen"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Smart-Screen"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-; Start through the scheduled task: runs elevated without a UAC prompt. Also runs in silent mode (restarts the app after an update).
-Filename: "{sys}\schtasks.exe"; Parameters: "/Run /TN ""Smart-Screen"""; Description: "Start Smart-Screen now"; Flags: postinstall runhidden nowait
+; Start through the scheduled task: runs elevated without a UAC prompt. Also runs in silent mode (manual silent upgrade).
+; Automatic updates (/UPDATE=1, started by the app's updater) restart the app in DeinitializeSetup instead.
+Filename: "{sys}\schtasks.exe"; Parameters: "/Run /TN ""Smart-Screen"""; Description: "Start Smart-Screen now"; Flags: postinstall runhidden nowait; Check: not IsUpdate
 
 [UninstallDelete]
 Type: files; Name: "{app}\setup.log"
@@ -105,6 +106,12 @@ begin
     Result := Code
   else
     Result := -1;
+end;
+
+// Started by the app's updater: Smart-Screen-Setup-....exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="..." /UPDATE=1
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
 end;
 
 // Before any file is copied: stop a running Smart-Screen (this exe version or the old Python one - same port) and close UsbMonitor.exe.
@@ -151,5 +158,27 @@ begin
           'Choose No to keep them for a later reinstall. (The PawnIO driver is shared with other tools and is left installed.)',
           mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
       DelTree(SettingsDir, True, True, True);
+  end;
+end;
+
+// Automatic update: start the app again when Setup ends - after a good upgrade AND after a failed one (then the
+// old version comes back). setup-helper -Mode Start waits until the old task instance has ended (the updater runs
+// this setup inside the task's job object), runs the task and falls back to starting the exe directly.
+procedure DeinitializeSetup;
+var
+  Script, Dir: String;
+begin
+  if not IsUpdate then Exit;
+  try
+    Script := ExpandConstant('{tmp}\setup-helper.ps1');
+    if not FileExists(Script) then ExtractTemporaryFile('setup-helper.ps1');
+    try
+      Dir := ExpandConstant('{app}');
+    except
+      Dir := ExpandConstant('{autopf}\{#AppName}');
+    end;
+    RunHelper(Script, '-Mode Start -InstallDir "' + Dir + '"');
+  except
+    Log('Could not restart Smart-Screen after the update: ' + GetExceptionMessage);
   end;
 end;

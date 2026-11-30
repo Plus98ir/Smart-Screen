@@ -87,13 +87,21 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           v="v$VERSION-build$BUILD"
-          notes="Smart-Screen v$VERSION build $BUILD (${GITHUB_SHA::7}). Download Smart-Screen-Setup.exe and run it: it installs to Program Files, starts with Windows without a UAC prompt and installs the PawnIO driver for CPU temperatures. To update, run the new setup over the old one. Settings stay in %LOCALAPPDATA%\Smart-Screen. Smart-Screen-Setup-$v.exe is the same file with the version in its name."
+          notes="Smart-Screen v$VERSION build $BUILD (${GITHUB_SHA::7}). Download Smart-Screen-Setup.exe and run it: it installs to Program Files, starts with Windows without a UAC prompt and installs the PawnIO driver for CPU temperatures. Installed copies update themselves (tray > Updates); you can also run the new setup over the old one. Settings stay in %LOCALAPPDATA%\Smart-Screen. Smart-Screen-Setup-$v.exe is the same file with the version in its name."
           if gh release view latest >/dev/null 2>&1; then
             gh release edit latest --title "Smart-Screen — latest build" --notes "$notes" --latest
           else
             gh release create latest --target "$GITHUB_SHA" --title "Smart-Screen — latest build" --notes "$notes" --latest
           fi
           gh release upload latest dist/Smart-Screen-Setup.exe "dist/Smart-Screen-Setup-$v.exe" --clobber
+          # version.json for the in-app updater (core/updater.py) - uploaded after the setup it points to
+          f="Smart-Screen-Setup-$v.exe"
+          sha=$(sha256sum "dist/$f" | cut -d' ' -f1)
+          size=$(stat -c %s "dist/$f")
+          printf '{"version": "%s", "build": %s, "file": "%s", "url": "https://github.com/%s/releases/download/latest/%s", "sha256": "%s", "size": %s}\n' \
+            "$VERSION" "$BUILD" "$f" "$GH_REPO" "$f" "$sha" "$size" > dist/version.json
+          cat dist/version.json
+          gh release upload latest dist/version.json --clobber
           # one versioned copy: remove older ones
           gh release view latest --json assets --jq '.assets[].name' \
             | { grep -E '^Smart-Screen-Setup-v[0-9.]+-build[0-9]+\.exe$' || true; } \

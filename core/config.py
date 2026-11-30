@@ -10,6 +10,8 @@ from core.paths import CONFIG_PATH
 PAGES = ["overview", "network", "storage", "clock"]
 ORIENTATIONS = ["landscape", "portrait"]
 MIRRORS = ["none", "horizontal", "vertical"]
+UPDATE_MODES = ["auto", "ask", "off"]
+DEFAULT_UPDATE_URL = "https://github.com/Plus98ir/Smart-Screen/releases/latest/download/version.json"
 
 DEFAULTS = {
     "display": {
@@ -53,6 +55,11 @@ DEFAULTS = {
         "use_lhm": True,             # LibreHardwareMonitor for temps / GPU (needs admin)
         "cpu_label": "",             # override the CPU name shown on screen
         "gpu_label": "",             # override the GPU name shown on screen
+    },
+    "update": {
+        "mode": "auto",              # auto (install right away) | ask (tray shows it) | off (manual check only)
+        "check_hours": 6,            # hours between checks (installed exe only)
+        "url": DEFAULT_UPDATE_URL,   # version.json published by the CI in the "latest" release
     },
     "clock_24h": True,
     "date_format": "text",           # text (16 Mehr 1405) | numeric (1405/07/16) | both

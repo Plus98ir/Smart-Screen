@@ -102,6 +102,7 @@ from core.themes import THEMES, get_theme  # noqa: E402
 from core.draw import set_text_size, TEXT_SIZES  # noqa: E402
 from core.version import label as version_label  # noqa: E402
 from core.transitions import EFFECTS, EFFECT_NAMES  # noqa: E402
+from core.updater import Updater  # noqa: E402
 from PIL import Image  # noqa: E402
 
 # white-heavy colour cycle used by "Clear ghost image" (helps LCD image retention fade)
@@ -154,6 +155,7 @@ class App:
         self.restart_requested = False
         self.wipe_until = 0.0
         self.last_scene = None  # (page, theme) of the last frame; a change plays the transition effect
+        self.updater = None     # core/updater.Updater (not in --preview)
 
     # ------------------------------------------------------------ state helpers
     def enabled_pages(self):
@@ -190,6 +192,18 @@ class App:
                 self.cfg.get("display", "night_end", default="07:00")):
             b = min(b, self.cfg.get("display", "night_brightness", default=15))
         return b
+
+    def update_state(self):
+        return self.updater.snapshot()["state"] if self.updater else "updates off"
+
+    def toast(self, message):
+        """Updater notifications: log + tray balloon (if the tray icon exists)."""
+        logger.info("Notice: %s", message)
+        if self.icon:
+            try:
+                self.icon.notify(message, "Smart-Screen")
+            except Exception:
+                pass
 
     def notify(self):
         if self.icon:
@@ -385,6 +399,17 @@ class App:
                 Item("Stop", lambda icon, item: self.start_wipe(0)))),
             Item("Screen on", toggle("display", "screen_on"),
                  checked=lambda i: bool(cfg.get("display", "screen_on", default=True))),
+            Item("Updates", Menu(
+                Item(lambda i: f"{version_label()} — {self.update_state()}", None, enabled=False),
+                Item("Check for updates now", lambda icon, item: self.updater and self.updater.check_now(),
+                     enabled=lambda i: bool(self.updater and self.updater.active)),
+                Item(lambda i: f"Install {self.updater.remote['label']} now" if self.updater and self.updater.remote
+                     else "Install update now", lambda icon, item: self.updater.install_now(),
+                     visible=lambda i: bool(self.updater and self.updater.remote)),
+                Menu.SEPARATOR,
+                *[Item(lab, setter("update", "mode", value=m), checked=is_("update", "mode", value=m), radio=True)
+                  for lab, m in (("Automatic (install right away)", "auto"), ("Ask first", "ask"),
+                                 ("Off (manual check only)", "off"))])),
             Menu.SEPARATOR,
             Item("Settings…", open_settings, default=True),
             Item("Open log", open_log),
@@ -411,6 +436,10 @@ class App:
     def run(self, tray=True):
         self.stats.start()
         self.online.start()
+        if not self.preview:
+            self.updater = Updater(self.cfg, logger, notify=self.toast)
+            self.updater.on_change = self.notify
+            self.updater.start()
         t = threading.Thread(target=self.loop, name="display", daemon=True)
         t.start()
         if tray:
@@ -426,6 +455,8 @@ class App:
         self.shutdown()
 
     def shutdown(self):
+        if self.updater:
+            self.updater.stop()
         try:
             if self.screen.connected and not self.preview:
                 self.screen.power(False)
@@ -468,9 +499,12 @@ def main():
                 conn, _ = lock.accept()
                 with conn:
                     conn.settimeout(2)
-                    if conn.recv(16).strip() == b"quit":
+                    cmd = conn.recv(16).strip()
+                    if cmd == b"quit":
                         logger.info("Quit requested by stop.bat")
                         app.quit()
+                    elif cmd == b"check" and app.updater:  # Settings > Updates > Check now
+                        app.updater.check_now()
             except OSError:
                 return
     threading.Thread(target=control, name="control", daemon=True).start()
