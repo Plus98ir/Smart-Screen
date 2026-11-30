@@ -96,6 +96,7 @@ jobs:
           gh release upload latest dist/Smart-Screen-Setup.exe "dist/Smart-Screen-Setup-$v.exe" --clobber
           # one versioned copy: remove older ones
           gh release view latest --json assets --jq '.assets[].name' \
-            | grep -E '^Smart-Screen-Setup-v[0-9.]+-build[0-9]+\.exe$' | grep -vx "Smart-Screen-Setup-$v.exe" \
+            | { grep -E '^Smart-Screen-Setup-v[0-9.]+-build[0-9]+\.exe$' || true; } \
+            | { grep -vx "Smart-Screen-Setup-$v.exe" || true; } \
             | while read -r old; do gh release delete-asset latest "$old" -y; done
           gh release view latest --json assets --jq '.assets[] | "\(.name)  \(.size)"'

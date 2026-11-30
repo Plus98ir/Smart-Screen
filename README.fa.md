@@ -29,7 +29,7 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 
 **جایگزین مدرن برنامهٔ «UsbMonitor» برای نمایشگرهای ۳٫۵ اینچی USB مانیتورینگ سیستم (Turing Smart Screen نسخهٔ rev A و مشابه‌ها).**
 
-<a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ دانلود Smart-Screen v1.0 build 1</b></a> (نصب‌کنندهٔ ویندوز، ۳۰ مگابایت) · [وب‌سایت](https://corenetbase.com/Smart-Screen/)
+<a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ دانلود Smart-Screen v1.0 build 2</b></a> (نصب‌کنندهٔ ویندوز، ۳۰ مگابایت) · [وب‌سایت](https://corenetbase.com/Smart-Screen/)
 
 <img src="docs/screenshots/carbon-landscape.png" alt="Smart-Screen با تم Carbon" width="100%">
 
@@ -124,7 +124,7 @@ Smart-Screen با **پروتکل سریال rev A** (USB CDC، سرعت 115200) 
 
 ### دانلود (پیشنهادی)
 
-<p align="center"><a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ دانلود Smart-Screen v1.0 build 1</b></a><br>(نصب‌کننده، ۳۰ مگابایت، ویندوز ۱۰ / ۱۱ ۶۴ بیتی، بدون نیاز به پایتون)</p>
+<p align="center"><a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ دانلود Smart-Screen v1.0 build 2</b></a><br>(نصب‌کننده، ۳۰ مگابایت، ویندوز ۱۰ / ۱۱ ۶۴ بیتی، بدون نیاز به پایتون)</p>
 
 ۱. نمایشگر را وصل کنید و **`Smart-Screen-Setup.exe`** را اجرا کنید. چون فایل امضای دیجیتال ندارد، ممکن است ویندوز بنویسد «Windows protected your PC»: روی **More info ← Run anyway** بزنید.
 

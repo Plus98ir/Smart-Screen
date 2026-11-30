@@ -27,7 +27,7 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 
 **A modern replacement for the "UsbMonitor" app of 3.5" USB system-monitor screens (Turing Smart Screen rev A and clones).**
 
-<a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ Download Smart-Screen v1.0 build 1</b></a> (Windows installer, 30 MB) · [Website](https://corenetbase.com/Smart-Screen/)
+<a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ Download Smart-Screen v1.0 build 2</b></a> (Windows installer, 30 MB) · [Website](https://corenetbase.com/Smart-Screen/)
 
 <img src="docs/screenshots/carbon-landscape.png" alt="Smart-Screen, Carbon theme, landscape" width="100%">
 
@@ -122,7 +122,7 @@ Settings window with live preview:
 
 ### Download (recommended)
 
-<p align="center"><a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ Download Smart-Screen v1.0 build 1</b></a><br>(installer, 30 MB, Windows 10 / 11 64-bit, no Python needed)</p>
+<p align="center"><a href="https://github.com/Plus98ir/Smart-Screen/releases/latest/download/Smart-Screen-Setup.exe"><b>⬇ Download Smart-Screen v1.0 build 2</b></a><br>(installer, 30 MB, Windows 10 / 11 64-bit, no Python needed)</p>
 
 1. Plug in the screen and run **`Smart-Screen-Setup.exe`**. Windows SmartScreen may say "Windows protected your PC" because the file is not code-signed: click **More info → Run anyway**.
 2. Accept the admin prompt and click through the wizard. The setup:
